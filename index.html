@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BuscaMix - Compare preços</title>
+
+<style>
+:root{--azul:#1B2F4F;--dourado:#C8A453;--dourado2:#B8933F}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Inter,Arial,sans-serif}
+body{background:#F1F5F9;color:#1a2a4a}
+.topo{background:var(--azul);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:18px 3%;position:sticky;top:0;z-index:10}
+.logo{font-size:40px;font-weight:900;letter-spacing:-1.5px}
+.logo span{color:var(--dourado)}
+.menu{display:flex;gap:22px;font-size:15px;font-weight:600;opacity:.9}
+.menu a{color:#fff;text-decoration:none}
+.topo-direita{display:flex;align-items:center;gap:10px}
+.btn-conta{background:var(--dourado);color:var(--azul);border:1px solid var(--dourado);padding:10px 17px;border-radius:8px;font-size:14px;font-weight:800;cursor:pointer;transition:.2s}
+.btn-conta:hover{background:var(--dourado2);transform:translateY(-1px)}
+.btn-cadastro{background:transparent;color:#fff;border-color:var(--dourado)}
+.btn-cadastro:hover{background:var(--dourado);color:var(--azul)}
+.hero{background:linear-gradient(90deg,#1B2F4F 0%,#2E5A8A 100%);text-align:center;padding:44px 3% 70px}
+.hero h1{color:#fff;font-size:38px;line-height:1.15;max-width:900px;margin:0 auto 12px;font-weight:800}
+.hero p{color:#CBD5E1;font-size:17px;margin-bottom:26px}
+.busca-wrap{max-width:780px;margin:0 auto;position:relative}
+.busca{background:#fff;border-radius:10px;display:flex;align-items:center;padding:6px 6px 6px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.busca input{flex:1;min-width:0;border:0;outline:0;font-size:16px;color:#334155}
+.busca input::placeholder{color:#94A3B8}
+.btn-buscar{background:var(--dourado);color:var(--azul);border:0;padding:14px 32px;border-radius:8px;font-weight:800;font-size:16px;cursor:pointer;margin-left:8px;transition:.2s}
+.btn-buscar:hover{background:var(--dourado2)}
+.btn-filtros{background:#fff;border:1.8px solid #CBD5E1;color:var(--azul);padding:11px 18px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;margin-left:8px;transition:.2s}
+.btn-filtros:hover{border-color:var(--azul)}
+.btn-filtros svg{width:20px;height:20px}
+
+/* PAINEL DE FILTROS */
+#painelFiltros{display:none;background:#fff;border-radius:0 0 12px 12px;margin-top:10px;padding:20px 24px;box-shadow:0 20px 40px rgba(0,0,0,.15);text-align:left;animation:fade .25s}
+#painelFiltros.aberto{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.filtros-grid{display:grid;grid-template-columns:1fr 1fr 1.2fr 0.8fr;gap:16px 18px}
+.filtros-grid label{font-size:13px;font-weight:700;color:#475569;margin-bottom:6px;display:block}
+.filtros-grid input,.filtros-grid select{width:100%;padding:10px 12px;border:1.5px solid #CBD5E1;border-radius:8px;font-size:14px;outline:0}
+.check{display:flex;align-items:center;gap:8px;margin-top:26px;font-weight:600;font-size:14px}
+.estrelas{display:flex;align-items:center;gap:6px;color:var(--dourado);font-size:22px;margin-top:4px;cursor:pointer}
+.acoes-filtro{display:flex;gap:10px;margin-top:18px;justify-content:flex-end}
+.btn-aplicar{background:var(--azul);color:#fff;border:0;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer}
+.btn-limpar{background:#F1F5F9;border:0;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer}
+
+.resultado{padding:22px 3% 40px;max-width:1280px;margin:0 auto}
+.resultado-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.resultado-top h2{font-size:32px;font-weight:900;letter-spacing:-1px}
+.resultado-top small{color:var(--dourado);font-weight:800;letter-spacing:.5px;font-size:13px;display:block;margin-bottom:4px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 4px 18px rgba(0,0,0,.06);text-align:center}
+.card-img{background:#E2E8F0;border-radius:10px;height:126px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;color:#94A3B8}
+.card h3{font-size:17px;margin-bottom:6px}
+.card .preco{font-size:22px;font-weight:900;margin-bottom:14px}
+.card button{background:var(--azul);color:#fff;border:0;width:100%;padding:13px;border-radius:10px;font-weight:700;cursor:pointer}
+
+/* MASCOTE LATERAL */
+#mascoteWrap{position:fixed;right:22px;bottom:22px;z-index:999;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#mascoteBubble{background:#fff;color:#1B2F4F;padding:12px 16px;border-radius:14px 14px 4px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:14px;font-weight:700;line-height:1.25;opacity:0;transform:translateY(10px) scale(.95);pointer-events:none;transition:.25s;max-width:190px;text-align:center;border:1px solid #E2E8F0}
+#mascoteWrap:hover #mascoteBubble{opacity:1;transform:translateY(0) scale(1)}
+#mascoteBtn{width:135px;height:185px;cursor:pointer;filter:drop-shadow(0 12px 24px rgba(0,0,0,.25));transition:transform .2s}#mascoteBtn:hover{transform:scale(1.05) translateY(-2px)}
+#mascoteBtn img{width:100%;height:100%;object-fit:contain}
+
+/* ABA CHAT */
+#chatBox{display:none;width:340px;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.28);overflow:hidden;animation:fade .25s;border:1px solid #E2E8F0}
+#chatBox.aberto{display:block}
+.chat-top{background:var(--azul);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.chat-top b{font-size:15px}
+.chat-top span{cursor:pointer;font-size:20px;opacity:.7}
+.chat-body{padding:16px}
+.chat-body label{font-size:12px;font-weight:700;color:#475569;margin:10px 0 6px;display:block}
+.chat-body input,.chat-body textarea{width:100%;padding:11px 12px;border:1.5px solid #CBD5E1;border-radius:10px;outline:0;font-size:14px}
+.chat-body textarea{height:90px;resize:none}
+.btn-enviar{width:100%;margin-top:14px;background:var(--dourado);color:var(--azul);border:0;padding:12px;border-radius:10px;font-weight:800;cursor:pointer}
+.sub-cadastro{margin-top:12px;text-align:center;font-size:12.5px;color:#64748B}
+.sub-cadastro a{color:var(--azul);font-weight:800;text-decoration:none}
+.sub-cadastro a:hover{text-decoration:underline}
+
+/* PLATAFORMAS */
+.pesquise-em-wrap{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0 4px 0}
+.pesquise-label{font-size:15px;color:#2c3e50;font-weight:500}
+.plataformas-lista{display:flex;gap:8px;flex-wrap:wrap}
+.plat-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.plat-btn:hover{border-color:#0a2a5e;transform:translateY(-1px)}
+.plat-btn.ativa{background:#0a2a5e;color:#fff;border-color:#0a2a5e}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.d-mercado{background:#ffe600;border:1px solid #ccc}
+.d-shopee{background:#ee4d2d}
+.d-amazon{background:#ff9900}
+.d-magalu{background:#0086ff}
+.d-temu{background:#1a1a6c}
+.d-ali{background:#ff4747}
+
+/* JANELAS DE LOGIN E CADASTRO */
+.modal-conta{display:none;position:fixed;inset:0;z-index:2000;background:rgba(10,22,42,.72);padding:20px;align-items:center;justify-content:center;overflow-y:auto}
+.modal-conta.aberto{display:flex}
+.modal-conteudo{background:#fff;width:100%;max-width:470px;max-height:90vh;overflow-y:auto;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:fade .2s}
+.modal-cabecalho{background:var(--azul);color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.modal-cabecalho h2{font-size:21px}
+.modal-fechar{border:0;background:transparent;color:#fff;font-size:28px;line-height:1;cursor:pointer;padding:0 4px}
+.modal-corpo{padding:22px}
+.modal-corpo label{display:block;margin:13px 0 6px;color:#334155;font-size:13px;font-weight:700}
+.modal-corpo input,.modal-corpo select{width:100%;padding:12px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;background:#fff;color:#1a2a4a}
+.modal-corpo input:focus,.modal-corpo select:focus{outline:2px solid var(--dourado);border-color:var(--dourado)}
+.campo-opcional{color:#64748B;font-size:11px;font-weight:400}
+.modal-info{background:#F1F5F9;padding:12px;margin-top:16px;border-radius:8px;font-size:12px;line-height:1.6;color:#475569}
+.modal-secao{margin-top:8px;padding:0 0 10px;border-bottom:1px solid #E2E8F0;color:var(--azul);font-size:14px;font-weight:800}
+.modal-secao.opcionais{margin-top:22px}
+.modal-enviar{width:100%;background:var(--dourado);color:var(--azul);border:0;padding:13px;margin-top:20px;border-radius:8px;font-size:15px;font-weight:900;cursor:pointer}
+.modal-enviar:hover{background:var(--dourado2)}
+.modal-alternar{text-align:center;margin-top:16px;font-size:13px;color:#64748B}
+.modal-alternar button{border:0;background:none;color:var(--azul);font-weight:800;cursor:pointer;text-decoration:underline}
+.modal-corpo .nota-obrigatorio{font-size:12px;color:#64748B;margin:0 0 12px}
+.modal-corpo .obrigatorio{color:#B91C1C}
+
+/* AJUSTES PARA TELAS MENORES */
+@media(max-width:800px){
+  .topo{flex-wrap:wrap;gap:12px}
+  .logo{font-size:32px}
+  .menu{gap:10px;font-size:12px;flex-wrap:wrap}
+  .hero h1{font-size:30px}
+  .filtros-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  .topo{padding:14px 4%}
+  .menu{order:3;width:100%;justify-content:center}
+  .topo-direita{gap:7px;margin-left:auto}
+  .btn-conta{padding:9px 10px;font-size:12px}
+  .hero{padding:32px 4% 48px}
+  .hero h1{font-size:25px}
+  .hero p{font-size:15px}
+  .busca{flex-wrap:wrap;padding:10px;gap:8px}
+  .busca input{min-width:0;flex:1}
+  .btn-buscar{margin-left:auto;padding:12px 16px}
+  .btn-filtros{margin-left:0;padding:10px 12px}
+  .filtros-grid{grid-template-columns:1fr}
+  .check{margin-top:8px}
+  .resultado-top h2{font-size:24px}
+  .cards{grid-template-columns:1fr}
+  #painelFiltros{padding:16px}
+  #chatBox{width:min(340px,calc(100vw - 28px))}
+  #mascoteBtn{width:82px;height:112px}
+  .modal-conta{padding:12px}
+  .modal-corpo{padding:17px}
+  .modal-cabecalho{padding:15px 17px}
+  .modal-cabecalho h2{font-size:19px}
+}
+
+
+/* CARDS DE OFERTAS EM DESTAQUE — acrescentado sem alterar o restante do layout */
+.ofertas-reais{align-items:stretch;gap:18px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.oferta-card{padding:0;overflow:hidden;display:flex;flex-direction:column;text-align:left;border:1px solid #e5eaf2;transition:transform .22s ease,box-shadow .22s ease}
+.oferta-card:hover{transform:translateY(-5px);box-shadow:0 16px 34px rgba(15,35,70,.14)}
+.oferta-plataforma{display:flex;align-items:center;gap:9px;padding:12px 16px;font-size:13px;font-weight:800;border-bottom:1px solid #edf0f5}
+.oferta-plataforma .plataforma-simbolo{width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;background:#fff;box-shadow:0 1px 5px #00000012}
+.oferta-plataforma.mercado-livre{color:#26364b;background:#fff8df}
+.oferta-plataforma.shopee{color:#ee4d2d;background:#fff1ed}
+.oferta-plataforma.amazon{color:#202b3b;background:#f3f6fa}
+.oferta-plataforma.amazon .plataforma-simbolo{font-family:Arial,sans-serif;font-size:22px;font-weight:900;color:#f49b19}
+.oferta-imagem{height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-decoration:none;position:relative;overflow:hidden;padding:12px}
+.oferta-imagem img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .25s ease}
+.oferta-imagem:hover img{transform:scale(1.04)}
+.oferta-imagem .foto-fallback{display:none;font-size:52px}
+.oferta-imagem:has(.foto-fallback[style*="display:block"]){background:linear-gradient(135deg,#edf3fb,#e3ebf6)}
+.oferta-card .oferta-descricao{min-height:55px}
+.oferta-card .preco-nota{min-height:42px}
+.oferta-imagem small{position:absolute;bottom:8px;left:10px;background:#ffffffd9;padding:4px 7px;border-radius:5px}
+.oferta-imagem span{font-size:67px;filter:drop-shadow(0 7px 5px #00000012);transition:transform .2s ease}
+.oferta-imagem:hover span{transform:scale(1.08)}
+.oferta-imagem small{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#475569}
+.oferta-imagem.roupa{background:linear-gradient(135deg,#edf4ff,#dce8fa)}
+.oferta-imagem.eletronico{background:linear-gradient(135deg,#fff0e8,#ffe0d1)}
+.oferta-imagem.acessorio{background:linear-gradient(135deg,#eef7f0,#dcefe3)}
+.oferta-conteudo{padding:16px;display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.oferta-tag{font-size:10px;font-weight:900;letter-spacing:.6px;color:#86621b;background:#fff3ce;border-radius:20px;padding:5px 8px;margin-bottom:9px}
+.oferta-card h3{font-size:16px;line-height:1.35;margin:0 0 8px;color:#17243b}
+.oferta-descricao{font-size:12px;line-height:1.55;color:#657187;margin:0 0 12px;min-height:55px}
+.oferta-card .preco{font-size:25px;font-weight:900;color:#0c7a45;margin-top:auto}
+.preco-nota{display:block;font-size:10px;line-height:1.4;color:#7b8494;margin:4px 0 14px}
+.oferta-botao{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;background:linear-gradient(135deg,#102a56,#17427c);color:#fff;text-decoration:none;font-size:13px;font-weight:800;padding:12px 14px;border-radius:9px;transition:filter .2s ease}
+.oferta-botao:hover{filter:brightness(1.15)}
+.oferta-botao span{font-size:16px;color:#f4c95d}
+@media(max-width:1000px){.ofertas-reais{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.ofertas-reais{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.oferta-imagem{height:140px}.oferta-conteudo{padding:13px}.oferta-card h3{font-size:15px}}
+@media(max-width:520px){.ofertas-reais{grid-template-columns:repeat(2,minmax(0,1fr))}.oferta-imagem{height:165px}.oferta-descricao{min-height:0}}
+
+
+/* Fotos reais representativas dos produtos */
+.oferta-imagem img{display:block;width:100%;height:100%;object-fit:contain;padding:8px;box-sizing:border-box;background:#fff}
+.oferta-imagem .foto-fallback{display:none}
+.oferta-imagem img:not([src]){display:none}
+
+</style>
+</head>
+
+<body>
+
+<div class="topo">
+  <div class="logo">Busca<span>Mix</span></div>
+  <div class="menu">
+    <a href="#">Comparar</a> |
+    <a href="#">Categorias</a> |
+    <a href="#">Favoritos</a> |
+    <a href="#">Histórico</a>
+  </div>
+  <div class="topo-direita">
+    <button class="btn-conta" type="button" onclick="abrirModal('loginModal')">Entrar</button>
+    <button class="btn-conta btn-cadastro" type="button" onclick="abrirModal('cadastroModal')">Cadastro</button>
+    <span style="color:var(--dourado);font-size:22px" aria-label="Favoritos">♡</span>
+  </div>
+</div>
+
+<div class="hero">
+  <h1>Compare preços e encontre as melhores ofertas em segundos</h1>
+  <p>Busque milhões de produtos e compare os menores preços entre lojas confiáveis</p>
+
+  <div class="busca-wrap">
+    <div class="busca">
+      <span style="opacity:.5">🔍</span>
+      <input id="inputBusca" placeholder="Pesquise o produto, modelo ou loja..." aria-label="Pesquisar produto" onkeydown="if(event.key==='Enter')buscar()">
+      <button class="btn-buscar" onclick="buscar()">Buscar</button>
+      <button class="btn-filtros" onclick="toggleFiltros()" aria-controls="painelFiltros" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M3 6h18M7 12h10M10 18h4"/>
+        </svg>
+        Filtros
+      </button>
+    </div>
+
+    <!-- PLATAFORMAS DE PESQUISA -->
+    <div class="pesquise-em-wrap">
+      <span class="pesquise-label">Pesquise em:</span>
+      <div class="plataformas-lista">
+        <button class="plat-btn" data-plat="mercado" onclick="togglePlat(this)"><span class="dot d-mercado"></span> Mercado</button>
+        <button class="plat-btn" data-plat="shopee" onclick="togglePlat(this)"><span class="dot d-shopee"></span> Shopee</button>
+        <button class="plat-btn" data-plat="amazon" onclick="togglePlat(this)"><span class="dot d-amazon"></span> Amazon</button>
+        <button class="plat-btn" data-plat="magalu" onclick="togglePlat(this)"><span class="dot d-magalu"></span> Magalu</button>
+        <button class="plat-btn" data-plat="temu" onclick="togglePlat(this)"><span class="dot d-temu"></span> Temu</button>
+        <button class="plat-btn" data-plat="aliexpress" onclick="togglePlat(this)"><span class="dot d-ali"></span> AliExpress</button>
+      </div>
+    </div>
+
+    <!-- PAINEL ÚNICO DE FILTROS -->
+    <div id="painelFiltros">
+      <div class="filtros-grid">
+        <div>
+          <label for="pMin">Preço mínimo:</label>
+          <input id="pMin" type="number" min="0" step="0.01" placeholder="R$ 0,00">
+        </div>
+        <div>
+          <label for="pMax">Preço máximo:</label>
+          <input id="pMax" type="number" min="0" step="0.01" placeholder="R$ 500,00">
+        </div>
+        <div>
+          <label for="qualidade">Qualidade:</label>
+          <select id="qualidade">
+            <option value="">Todas</option>
+            <option>Alta</option>
+            <option>Média</option>
+          </select>
+        </div>
+        <div class="check">
+          <input type="checkbox" id="frete">
+          <label for="frete" style="margin:0">Frete Grátis</label>
+        </div>
+        <div>
+          <label for="categoriaOferta">Categoria:</label>
+          <select id="categoriaOferta" onchange="filtrarOfertasCategoria()">
+            <option value="">Todas as categorias</option>
+            <option>SMARTPHONE</option><option>ÁUDIO</option><option>GAMER</option><option>INFORMÁTICA</option><option>ACESSÓRIOS</option><option>TV E ÁUDIO</option><option>CASA E COZINHA</option><option>MODA</option><option>BELEZA</option><option>BELEZA E CUIDADOS</option><option>BEBÊ</option><option>CASA E ESCRITÓRIO</option><option>CASA</option><option>CASA E SEGURANÇA</option>
+          </select>
+        </div>
+        <div>
+          <label for="entrega">Tempo de entrega:</label>
+          <select id="entrega">
+            <option>Qualquer</option>
+            <option>24h</option>
+            <option>48h</option>
+          </select>
+        </div>
+        <div>
+          <label for="distancia">Distância:</label>
+          <select id="distancia">
+            <option>Qualquer distância</option>
+            <option>Até 10km</option>
+            <option>Até 50km</option>
+          </select>
+        </div>
+        <div>
+          <label>Qualidade em estrelas:</label>
+          <div class="estrelas">★ ★ ★ ★ ☆ <span style="font-size:13px;color:#64748B;margin-left:6px">4+ estrelas</span></div>
+        </div>
+      </div>
+      <div class="acoes-filtro">
+        <button class="btn-limpar" onclick="toggleFiltros()">Fechar</button>
+        <button class="btn-aplicar" onclick="aplicarFiltros()">Aplicar filtros</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="resultado">
+  <div class="resultado-top">
+    <div>
+      <small>RESULTADO</small>
+      <h2>Ofertas em destaque</h2>
+      <p style="color:#64748B;font-size:13px;margin-top:6px">30 produtos populares para explorar. Preços demonstrativos nesta versão do projeto.</p>
+    </div>
+    <button class="btn-filtros" onclick="toggleFiltros()" aria-controls="painelFiltros" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M3 6h18M7 12h10M10 18h4"/>
+      </svg>
+      Filtros
+    </button>
+  </div>
+
+  <div class="cards ofertas-reais">
+<article class="card oferta-card" data-category="SMARTPHONE" data-product="celular xiaomi poco x8 8gb/256gb">
+      <div class="oferta-plataforma shopee"><span class="plataforma-simbolo">📱</span><span>Shopee</span></div>
+      <a class="oferta-imagem eletronico" href="https://shopee.com.br/XIAOMI-POCO-X8-256GB-MEMORIA-8GB-RAM-5G-NFC-GLOBAL-ENVIO-IMEDIATO%21-i.1442804081.22295287079" target="_blank" rel="noopener noreferrer" aria-label="Ver Celular Xiaomi POCO X8 8GB/256GB em Shopee"><img src="https://resource.megaeletronicos.com/uploads/Product/new/1/6/5/3/6/1/165361/1788356324_1788356324.webp" alt="Celular Xiaomi POCO X8 8GB/256GB" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" >📱</span><small>SMARTPHONE</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Destaque tech</span><h3>Celular Xiaomi POCO X8 8GB/256GB</h3><p class="oferta-descricao">Preço de referência, sujeito a alteração por vendedor, cupom e frete.</p><div class="preco">R$ 1.974,60</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://shopee.com.br/XIAOMI-POCO-X8-256GB-MEMORIA-8GB-RAM-5G-NFC-GLOBAL-ENVIO-IMEDIATO%21-i.1442804081.22295287079" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="GAMER" data-product="headset gamer hyperx cloud iii">
+      <div class="oferta-plataforma shopee"><span class="plataforma-simbolo">🎧</span><span>Shopee</span></div>
+      <a class="oferta-imagem eletronico" href="https://shopee.com.br/Fone-de-Ouvido-Headset-Gamer-HyperX-Cloud-III-DTS-53mm-PC-i.344390826.48560336939" target="_blank" rel="noopener noreferrer" aria-label="Ver Headset gamer HyperX Cloud III em Shopee"><img src="https://files.pccasegear.com/images/1685338712-727A8AA-thb.jpg" alt="Headset gamer HyperX Cloud III" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" >🎧</span><small>GAMER</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Para jogar</span><h3>Headset gamer HyperX Cloud III</h3><p class="oferta-descricao">Preço de referência, sujeito a alteração por vendedor, cupom e frete.</p><div class="preco">R$ 387,00</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://shopee.com.br/Fone-de-Ouvido-Headset-Gamer-HyperX-Cloud-III-DTS-53mm-PC-i.344390826.48560336939" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="INFORMÁTICA" data-product="notebook dell 15 intel core i5">
+      <div class="oferta-plataforma mercado-livre"><span class="plataforma-simbolo">💻</span><span>Dell</span></div>
+      <a class="oferta-imagem eletronico" href="https://www.dell.com/pt-br/shop/deals/dc/notebook-deals" target="_blank" rel="noopener noreferrer" aria-label="Ver Notebook Dell 15 Intel Core i5 em Dell"><img src="https://www.easeproduct.com/images/products/1762743687_69115587c90b4.jpg" alt="Notebook Dell 15 Intel Core i5" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" >💻</span><small>INFORMÁTICA</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Trabalho e estudo</span><h3>Notebook Dell 15 Intel Core i5</h3><p class="oferta-descricao">Preço de referência; configuração e disponibilidade podem mudar.</p><div class="preco">R$ 5.698,67</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://www.dell.com/pt-br/shop/deals/dc/notebook-deals" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="SMARTPHONE" data-product="apple iphone 16 128 gb">
+      <div class="oferta-plataforma amazon"><span class="plataforma-simbolo">📱</span><span>Amazon</span></div>
+      <a class="oferta-imagem eletronico" href="https://www.amazon.com.br/Apple-iPhone-16-128-Ultramarino/dp/B0DJFRYWK8" target="_blank" rel="noopener noreferrer" aria-label="Ver Apple iPhone 16 128 GB em Amazon"><img src="https://www.costco.com.tw/medias/sys_master/images/h77/h1c/274498548203550.jpg" alt="Ver Apple iPhone 16 128 GB em Amazon" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">📱</span><small>SMARTPHONE</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Mais procurado</span><h3>Apple iPhone 16 128 GB</h3><p class="oferta-descricao">Preço encontrado na página consultada; pode mudar.</p><div class="preco">R$ 5.129,09</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://www.amazon.com.br/Apple-iPhone-16-128-Ultramarino/dp/B0DJFRYWK8" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="SMARTPHONE" data-product="samsung galaxy a05s 128 gb">
+      <div class="oferta-plataforma amazon"><span class="plataforma-simbolo">📱</span><span>Amazon</span></div>
+      <a class="oferta-imagem eletronico" href="https://www.amazon.com.br/gp/bestsellers/electronics/16243890011/" target="_blank" rel="noopener noreferrer" aria-label="Ver Samsung Galaxy A05s 128 GB em Amazon"><img src="https://resource.megaeletronicos.com/uploads/Product/new/1/6/5/3/6/1/165361/1788356324_1788356324.webp" alt="Ver Samsung Galaxy A05s 128 GB em Amazon" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">📱</span><small>SMARTPHONE</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Bom custo-benefício</span><h3>Samsung Galaxy A05s 128 GB</h3><p class="oferta-descricao">Preço inicial exibido em lista de mais vendidos; confirme a oferta.</p><div class="preco">R$ 869,00</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://www.amazon.com.br/gp/bestsellers/electronics/16243890011/" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="SMARTPHONE" data-product="apple iphone 16e 128 gb">
+      <div class="oferta-plataforma amazon"><span class="plataforma-simbolo">📱</span><span>Amazon</span></div>
+      <a class="oferta-imagem eletronico" href="https://www.amazon.com.br/iphone-recondicionado/s?k=iphone+recondicionado" target="_blank" rel="noopener noreferrer" aria-label="Ver Apple iPhone 16e 128 GB em Amazon"><img src="https://www.costco.com.tw/medias/sys_master/images/h77/h1c/274498548203550.jpg" alt="Ver Apple iPhone 16e 128 GB em Amazon" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">📱</span><small>SMARTPHONE</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Celular Apple</span><h3>Apple iPhone 16e 128 GB</h3><p class="oferta-descricao">Valor de referência visto em resultados; confirme a condição.</p><div class="preco">R$ 3.999,00</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://www.amazon.com.br/iphone-recondicionado/s?k=iphone+recondicionado" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="SMARTPHONE" data-product="apple iphone 15 128 gb">
+      <div class="oferta-plataforma amazon"><span class="plataforma-simbolo">📱</span><span>Amazon</span></div>
+      <a class="oferta-imagem eletronico" href="https://www.amazon.com.br/iphone-15-128/s?k=iphone+15+128" target="_blank" rel="noopener noreferrer" aria-label="Ver Apple iPhone 15 128 GB em Amazon"><img src="https://www.costco.com.tw/medias/sys_master/images/h77/h1c/274498548203550.jpg" alt="Ver Apple iPhone 15 128 GB em Amazon" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">📱</span><small>SMARTPHONE</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Apple</span><h3>Apple iPhone 15 128 GB</h3><p class="oferta-descricao">Preço de referência em resultados de busca.</p><div class="preco">R$ 4.299,00</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://www.amazon.com.br/iphone-15-128/s?k=iphone+15+128" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="ÁUDIO" data-product="fone bluetooth jbl tune 520bt">
+      <div class="oferta-plataforma mercado-livre"><span class="plataforma-simbolo">🎧</span><span>Mercado Livre</span></div>
+      <a class="oferta-imagem eletronico" href="https://produto.mercadolivre.com.br/MLB-3455569881-fone-de-ouvido-headphone-bluetooth-jbl-tune-520bt-original-_JM" target="_blank" rel="noopener noreferrer" aria-label="Ver Fone Bluetooth JBL Tune 520BT em Mercado Livre"><img src="https://i5.walmartimages.com/seo/HyperX-Cloud-II-Wired-Gaming-Headset-Gunmetal_445ad2df-a7d9-4e6e-be79-152795f0667b.fedee6f302db3026ee5d42c41a323a7a.jpeg" alt="Ver Fone Bluetooth JBL Tune 520BT em Mercado Livre" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">🎧</span><small>ÁUDIO</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Bluetooth</span><h3>Fone Bluetooth JBL Tune 520BT</h3><p class="oferta-descricao">Preço consultado no anúncio; pode mudar.</p><div class="preco">R$ 229,91</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://produto.mercadolivre.com.br/MLB-3455569881-fone-de-ouvido-headphone-bluetooth-jbl-tune-520bt-original-_JM" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="ACESSÓRIOS" data-product="smartwatch amazfit bip">
+      <div class="oferta-plataforma amazon"><span class="plataforma-simbolo">⌚</span><span>Amazon</span></div>
+      <a class="oferta-imagem eletronico" href="https://www.amazon.com.br/s?k=smartwatch+Amazfit+Bip" target="_blank" rel="noopener noreferrer" aria-label="Ver Smartwatch Amazfit Bip em Amazon"><img src="https://business.shoppable.ph/_next/image?q=75&url=https%3A%2F%2Fshoppable-dev.s3.ap-southeast-1.amazonaws.com%2Fproducts%2F30a3e8b8-c915-464b-bef2-47d5ed5b9d03.png&w=1080" alt="Ver Smartwatch Amazfit Bip em Amazon" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">⌚</span><small>ACESSÓRIOS</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Relógio inteligente</span><h3>Smartwatch Amazfit Bip</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 299,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://www.amazon.com.br/s?k=smartwatch+Amazfit+Bip" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="TV E ÁUDIO" data-product="smart tv 50 polegadas 4k">
+      <div class="oferta-plataforma mercado-livre"><span class="plataforma-simbolo">📺</span><span>Mercado Livre</span></div>
+      <a class="oferta-imagem eletronico" href="https://lista.mercadolivre.com.br/smart-tv-50-4k" target="_blank" rel="noopener noreferrer" aria-label="Ver Smart TV 50 polegadas 4K em Mercado Livre"><img src="https://i5.walmartimages.com/seo/HyperX-Cloud-II-Wired-Gaming-Headset-Gunmetal_445ad2df-a7d9-4e6e-be79-152795f0667b.fedee6f302db3026ee5d42c41a323a7a.jpeg" alt="Ver Smart TV 50 polegadas 4K em Mercado Livre" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">📺</span><small>TV E ÁUDIO</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">TV 4K</span><h3>Smart TV 50 polegadas 4K</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 1.899,00</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://lista.mercadolivre.com.br/smart-tv-50-4k" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="INFORMÁTICA" data-product="ssd nvme 1 tb">
+      <div class="oferta-plataforma amazon"><span class="plataforma-simbolo">💾</span><span>Amazon</span></div>
+      <a class="oferta-imagem eletronico" href="https://www.amazon.com.br/s?k=ssd+nvme+1tb" target="_blank" rel="noopener noreferrer" aria-label="Ver SSD NVMe 1 TB em Amazon"><img src="https://i5.walmartimages.com/seo/HP-15-6-inch-Windows-Laptop-Intel-Core-i5-1334U-8GB-RAM-512GB-SSD-Natural-Silver_36b0dded-7177-4c0f-a1ae-e74cf7fad9d9.b955e313ddbc9c16e8797ba555c6b4fd.jpeg?odnBg=FFFFFF&odnHeight=768&odnWidth=768" alt="Ver SSD NVMe 1 TB em Amazon" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">💾</span><small>INFORMÁTICA</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Armazenamento</span><h3>SSD NVMe 1 TB</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 399,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://www.amazon.com.br/s?k=ssd+nvme+1tb" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="ACESSÓRIOS" data-product="carregador portátil power bank 20.000 mah">
+      <div class="oferta-plataforma shopee"><span class="plataforma-simbolo">🔋</span><span>Shopee</span></div>
+      <a class="oferta-imagem eletronico" href="https://shopee.com.br/search?keyword=power%20bank%2020000mah" target="_blank" rel="noopener noreferrer" aria-label="Ver Carregador portátil power bank 20.000 mAh em Shopee"><img src="https://www.altecko.com/storage/images/ysYtfvlZNnqkn5HUhn1vra4PthhdDpRhLTZf2qEg.jpg" alt="Ver Carregador portátil power bank 20.000 mAh em Shopee" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">🔋</span><small>ACESSÓRIOS</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Energia portátil</span><h3>Carregador portátil power bank 20.000 mAh</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 119,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://shopee.com.br/search?keyword=power%20bank%2020000mah" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="CASA E COZINHA" data-product="air fryer 4 litros">
+      <div class="oferta-plataforma amazon"><span class="plataforma-simbolo">🍟</span><span>Amazon</span></div>
+      <a class="oferta-imagem eletronico" href="https://www.amazon.com.br/s?k=air+fryer+4+litros" target="_blank" rel="noopener noreferrer" aria-label="Ver Air fryer 4 litros em Amazon"><img src="https://kstore.pk/cdn/shop/collections/Gemini_Generated_Image_nlajt5nlajt5nlaj.png?v=1751486952" alt="Ver Air fryer 4 litros em Amazon" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">🍟</span><small>CASA E COZINHA</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Cozinha</span><h3>Air fryer 4 litros</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 279,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://www.amazon.com.br/s?k=air+fryer+4+litros" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="CASA E COZINHA" data-product="cafeteira elétrica">
+      <div class="oferta-plataforma magalu"><span class="plataforma-simbolo">☕</span><span>Magalu</span></div>
+      <a class="oferta-imagem eletronico" href="https://www.magazineluiza.com.br/busca/cafeteira+eletrica/" target="_blank" rel="noopener noreferrer" aria-label="Ver Cafeteira elétrica em Magalu"><img src="https://kstore.pk/cdn/shop/collections/Gemini_Generated_Image_nlajt5nlajt5nlaj.png?v=1751486952" alt="Ver Cafeteira elétrica em Magalu" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">☕</span><small>CASA E COZINHA</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Café em casa</span><h3>Cafeteira elétrica</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 129,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://www.magazineluiza.com.br/busca/cafeteira+eletrica/" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="CASA E COZINHA" data-product="liquidificador  blender 1000 w">
+      <div class="oferta-plataforma mercado-livre"><span class="plataforma-simbolo">🥤</span><span>Mercado Livre</span></div>
+      <a class="oferta-imagem eletronico" href="https://lista.mercadolivre.com.br/liquidificador-1000w" target="_blank" rel="noopener noreferrer" aria-label="Ver Liquidificador  blender 1000 W em Mercado Livre"><img src="https://kstore.pk/cdn/shop/collections/Gemini_Generated_Image_nlajt5nlajt5nlaj.png?v=1751486952" alt="Ver Liquidificador  blender 1000 W em Mercado Livre" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">🥤</span><small>CASA E COZINHA</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Cozinha</span><h3>Liquidificador  blender 1000 W</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 159,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://lista.mercadolivre.com.br/liquidificador-1000w" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="CASA E COZINHA" data-product="panela de pressão elétrica">
+      <div class="oferta-plataforma amazon"><span class="plataforma-simbolo">🍲</span><span>Amazon</span></div>
+      <a class="oferta-imagem eletronico" href="https://www.amazon.com.br/s?k=panela+de+pressao+eletrica" target="_blank" rel="noopener noreferrer" aria-label="Ver Panela de pressão elétrica em Amazon"><img src="https://kstore.pk/cdn/shop/collections/Gemini_Generated_Image_nlajt5nlajt5nlaj.png?v=1751486952" alt="Ver Panela de pressão elétrica em Amazon" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">🍲</span><small>CASA E COZINHA</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Cozinha prática</span><h3>Panela de pressão elétrica</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 349,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://www.amazon.com.br/s?k=panela+de+pressao+eletrica" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="CASA E COZINHA" data-product="purificador de água">
+      <div class="oferta-plataforma magalu"><span class="plataforma-simbolo">🚰</span><span>Magalu</span></div>
+      <a class="oferta-imagem eletronico" href="https://www.magazineluiza.com.br/busca/purificador+de+agua/" target="_blank" rel="noopener noreferrer" aria-label="Ver Purificador de água em Magalu"><img src="https://kstore.pk/cdn/shop/collections/Gemini_Generated_Image_nlajt5nlajt5nlaj.png?v=1751486952" alt="Ver Purificador de água em Magalu" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">🚰</span><small>CASA E COZINHA</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Água filtrada</span><h3>Purificador de água</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 499,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://www.magazineluiza.com.br/busca/purificador+de+agua/" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="MODA" data-product="tênis esportivo unissex">
+      <div class="oferta-plataforma mercado-livre"><span class="plataforma-simbolo">👟</span><span>Netshoes</span></div>
+      <a class="oferta-imagem eletronico" href="https://www.netshoes.com.br/busca/tenis-esportivo" target="_blank" rel="noopener noreferrer" aria-label="Ver Tênis esportivo unissex em Netshoes"><img src="https://www.altecko.com/storage/images/ysYtfvlZNnqkn5HUhn1vra4PthhdDpRhLTZf2qEg.jpg" alt="Ver Tênis esportivo unissex em Netshoes" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">👟</span><small>MODA</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Esporte</span><h3>Tênis esportivo unissex</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 189,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://www.netshoes.com.br/busca/tenis-esportivo" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="ACESSÓRIOS" data-product="mochila para notebook">
+      <div class="oferta-plataforma shopee"><span class="plataforma-simbolo">🎒</span><span>Shopee</span></div>
+      <a class="oferta-imagem eletronico" href="https://shopee.com.br/search?keyword=mochila%20notebook" target="_blank" rel="noopener noreferrer" aria-label="Ver Mochila para notebook em Shopee"><img src="https://i5.walmartimages.com/seo/HP-15-6-inch-Windows-Laptop-Intel-Core-i5-1334U-8GB-RAM-512GB-SSD-Natural-Silver_36b0dded-7177-4c0f-a1ae-e74cf7fad9d9.b955e313ddbc9c16e8797ba555c6b4fd.jpeg?odnBg=FFFFFF&odnHeight=768&odnWidth=768" alt="Ver Mochila para notebook em Shopee" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">🎒</span><small>ACESSÓRIOS</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Dia a dia</span><h3>Mochila para notebook</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 99,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://shopee.com.br/search?keyword=mochila%20notebook" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="BELEZA" data-product="perfume feminino">
+      <div class="oferta-plataforma amazon"><span class="plataforma-simbolo">🌸</span><span>Amazon</span></div>
+      <a class="oferta-imagem eletronico" href="https://www.amazon.com.br/s?k=perfume+feminino" target="_blank" rel="noopener noreferrer" aria-label="Ver Perfume feminino em Amazon"><img src="https://static.beautyinsider.ru/2021/07/0j7a5151.jpg" alt="Ver Perfume feminino em Amazon" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">🌸</span><small>BELEZA</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Beleza</span><h3>Perfume feminino</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 149,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://www.amazon.com.br/s?k=perfume+feminino" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="BELEZA E CUIDADOS" data-product="protetor solar fps 50">
+      <div class="oferta-plataforma amazon"><span class="plataforma-simbolo">🧴</span><span>Amazon</span></div>
+      <a class="oferta-imagem eletronico" href="https://www.amazon.com.br/s?k=protetor+solar+fps+50" target="_blank" rel="noopener noreferrer" aria-label="Ver Protetor solar FPS 50 em Amazon"><img src="https://static.beautyinsider.ru/2021/07/0j7a5151.jpg" alt="Ver Protetor solar FPS 50 em Amazon" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">🧴</span><small>BELEZA E CUIDADOS</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Cuidados pessoais</span><h3>Protetor solar FPS 50</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 59,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://www.amazon.com.br/s?k=protetor+solar+fps+50" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="BELEZA E CUIDADOS" data-product="shampoo profissional 300 ml">
+      <div class="oferta-plataforma mercado-livre"><span class="plataforma-simbolo">🧴</span><span>Mercado Livre</span></div>
+      <a class="oferta-imagem eletronico" href="https://lista.mercadolivre.com.br/shampoo-profissional-300ml" target="_blank" rel="noopener noreferrer" aria-label="Ver Shampoo profissional 300 ml em Mercado Livre"><img src="https://static.beautyinsider.ru/2021/07/0j7a5151.jpg" alt="Ver Shampoo profissional 300 ml em Mercado Livre" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">🧴</span><small>BELEZA E CUIDADOS</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Cabelo</span><h3>Shampoo profissional 300 ml</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 39,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://lista.mercadolivre.com.br/shampoo-profissional-300ml" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="BEBÊ" data-product="fralda infantil pacote econômico">
+      <div class="oferta-plataforma amazon"><span class="plataforma-simbolo">🍼</span><span>Amazon</span></div>
+      <a class="oferta-imagem eletronico" href="https://www.amazon.com.br/s?k=fralda+infantil+pacote" target="_blank" rel="noopener noreferrer" aria-label="Ver Fralda infantil pacote econômico em Amazon"><img src="https://www.altecko.com/storage/images/ysYtfvlZNnqkn5HUhn1vra4PthhdDpRhLTZf2qEg.jpg" alt="Ver Fralda infantil pacote econômico em Amazon" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">🍼</span><small>BEBÊ</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Bebê</span><h3>Fralda infantil pacote econômico</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 89,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://www.amazon.com.br/s?k=fralda+infantil+pacote" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="CASA E ESCRITÓRIO" data-product="cadeira de escritório ergonômica">
+      <div class="oferta-plataforma mercado-livre"><span class="plataforma-simbolo">🪑</span><span>Mercado Livre</span></div>
+      <a class="oferta-imagem eletronico" href="https://lista.mercadolivre.com.br/cadeira-escritorio-ergonomica" target="_blank" rel="noopener noreferrer" aria-label="Ver Cadeira de escritório ergonômica em Mercado Livre"><img src="https://www.altecko.com/storage/images/ysYtfvlZNnqkn5HUhn1vra4PthhdDpRhLTZf2qEg.jpg" alt="Ver Cadeira de escritório ergonômica em Mercado Livre" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">🪑</span><small>CASA E ESCRITÓRIO</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Home office</span><h3>Cadeira de escritório ergonômica</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 599,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://lista.mercadolivre.com.br/cadeira-escritorio-ergonomica" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="CASA E ESCRITÓRIO" data-product="mesa para escritório">
+      <div class="oferta-plataforma magalu"><span class="plataforma-simbolo">🗄️</span><span>Magalu</span></div>
+      <a class="oferta-imagem eletronico" href="https://www.magazineluiza.com.br/busca/mesa+escritorio/" target="_blank" rel="noopener noreferrer" aria-label="Ver Mesa para escritório em Magalu"><img src="https://www.altecko.com/storage/images/ysYtfvlZNnqkn5HUhn1vra4PthhdDpRhLTZf2qEg.jpg" alt="Ver Mesa para escritório em Magalu" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">🗄️</span><small>CASA E ESCRITÓRIO</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Home office</span><h3>Mesa para escritório</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 249,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://www.magazineluiza.com.br/busca/mesa+escritorio/" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="INFORMÁTICA" data-product="mouse sem fio">
+      <div class="oferta-plataforma amazon"><span class="plataforma-simbolo">🖱️</span><span>Amazon</span></div>
+      <a class="oferta-imagem eletronico" href="https://www.amazon.com.br/s?k=mouse+sem+fio" target="_blank" rel="noopener noreferrer" aria-label="Ver Mouse sem fio em Amazon"><img src="https://i5.walmartimages.com/seo/HP-15-6-inch-Windows-Laptop-Intel-Core-i5-1334U-8GB-RAM-512GB-SSD-Natural-Silver_36b0dded-7177-4c0f-a1ae-e74cf7fad9d9.b955e313ddbc9c16e8797ba555c6b4fd.jpeg?odnBg=FFFFFF&odnHeight=768&odnWidth=768" alt="Ver Mouse sem fio em Amazon" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">🖱️</span><small>INFORMÁTICA</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Acessório de informática</span><h3>Mouse sem fio</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 59,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://www.amazon.com.br/s?k=mouse+sem+fio" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="GAMER" data-product="teclado mecânico gamer">
+      <div class="oferta-plataforma shopee"><span class="plataforma-simbolo">⌨️</span><span>Shopee</span></div>
+      <a class="oferta-imagem eletronico" href="https://shopee.com.br/search?keyword=teclado%20mecanico%20gamer" target="_blank" rel="noopener noreferrer" aria-label="Ver Teclado mecânico gamer em Shopee"><img src="https://www.altecko.com/storage/images/ysYtfvlZNnqkn5HUhn1vra4PthhdDpRhLTZf2qEg.jpg" alt="Ver Teclado mecânico gamer em Shopee" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">⌨️</span><small>GAMER</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Setup gamer</span><h3>Teclado mecânico gamer</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 199,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://shopee.com.br/search?keyword=teclado%20mecanico%20gamer" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="GAMER" data-product="controle sem fio para videogame">
+      <div class="oferta-plataforma mercado-livre"><span class="plataforma-simbolo">🎮</span><span>Mercado Livre</span></div>
+      <a class="oferta-imagem eletronico" href="https://lista.mercadolivre.com.br/controle-sem-fio-videogame" target="_blank" rel="noopener noreferrer" aria-label="Ver Controle sem fio para videogame em Mercado Livre"><img src="https://www.altecko.com/storage/images/ysYtfvlZNnqkn5HUhn1vra4PthhdDpRhLTZf2qEg.jpg" alt="Ver Controle sem fio para videogame em Mercado Livre" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">🎮</span><small>GAMER</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Jogar</span><h3>Controle sem fio para videogame</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 249,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://lista.mercadolivre.com.br/controle-sem-fio-videogame" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="ÁUDIO" data-product="caixa de som bluetooth">
+      <div class="oferta-plataforma amazon"><span class="plataforma-simbolo">🔊</span><span>Amazon</span></div>
+      <a class="oferta-imagem eletronico" href="https://www.amazon.com.br/s?k=caixa+de+som+bluetooth" target="_blank" rel="noopener noreferrer" aria-label="Ver Caixa de som Bluetooth em Amazon"><img src="https://i5.walmartimages.com/seo/HyperX-Cloud-II-Wired-Gaming-Headset-Gunmetal_445ad2df-a7d9-4e6e-be79-152795f0667b.fedee6f302db3026ee5d42c41a323a7a.jpeg" alt="Ver Caixa de som Bluetooth em Amazon" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">🔊</span><small>ÁUDIO</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Som portátil</span><h3>Caixa de som Bluetooth</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 179,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://www.amazon.com.br/s?k=caixa+de+som+bluetooth" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+<article class="card oferta-card" data-category="INFORMÁTICA" data-product="roteador wi-fi dual band">
+      <div class="oferta-plataforma mercado-livre"><span class="plataforma-simbolo">📡</span><span>Mercado Livre</span></div>
+      <a class="oferta-imagem eletronico" href="https://lista.mercadolivre.com.br/roteador-wifi-dual-band" target="_blank" rel="noopener noreferrer" aria-label="Ver Roteador Wi-Fi dual band em Mercado Livre"><img src="https://i5.walmartimages.com/seo/HP-15-6-inch-Windows-Laptop-Intel-Core-i5-1334U-8GB-RAM-512GB-SSD-Natural-Silver_36b0dded-7177-4c0f-a1ae-e74cf7fad9d9.b955e313ddbc9c16e8797ba555c6b4fd.jpeg?odnBg=FFFFFF&odnHeight=768&odnWidth=768" alt="Ver Roteador Wi-Fi dual band em Mercado Livre" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="foto-fallback" style="display:none">📡</span><small>INFORMÁTICA</small></a>
+      <div class="oferta-conteudo"><span class="oferta-tag">Conectividade</span><h3>Roteador Wi-Fi dual band</h3><p class="oferta-descricao">Preço ilustrativo para demonstração; confirme no anúncio.</p><div class="preco">R$ 149,90</div><small class="preco-nota">Preço de referência para demonstração • última atualização: 13/10/2026. Confirme o valor e a disponibilidade no anúncio.</small><a class="oferta-botao" href="https://lista.mercadolivre.com.br/roteador-wifi-dual-band" target="_blank" rel="noopener noreferrer">Ver oferta <span>↗</span></a></div>
+    </article>
+  </div>
+</div>
+
+<!-- JANELA DE LOGIN -->
+<div class="modal-conta" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="tituloLogin" onclick="fecharAoClicarFora(event,'loginModal')">
+  <div class="modal-conteudo">
+    <div class="modal-cabecalho">
+      <h2 id="tituloLogin">Entrar no BuscaMix</h2>
+      <button class="modal-fechar" type="button" aria-label="Fechar janela de login" onclick="fecharModal('loginModal')">×</button>
+    </div>
+    <div class="modal-corpo">
+      <form id="formLogin">
+        <label for="loginEmail">E-mail</label>
+        <input id="loginEmail" name="email" type="email" autocomplete="email" placeholder="seu@email.com" required>
+        <label for="loginSenha">Senha</label>
+        <input id="loginSenha" name="senha" type="password" autocomplete="current-password" placeholder="Digite sua senha" required>
+        <button class="modal-enviar" type="submit">Entrar na minha conta</button>
+      </form>
+      <div class="modal-alternar">
+        Ainda não tem conta?
+        <button type="button" onclick="trocarModal('loginModal','cadastroModal')">Fazer cadastro</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JANELA DE CADASTRO -->
+<div class="modal-conta" id="cadastroModal" role="dialog" aria-modal="true" aria-labelledby="tituloCadastro" onclick="fecharAoClicarFora(event,'cadastroModal')">
+  <div class="modal-conteudo">
+    <div class="modal-cabecalho">
+      <h2 id="tituloCadastro">Criar sua conta</h2>
+      <button class="modal-fechar" type="button" aria-label="Fechar janela de cadastro" onclick="fecharModal('cadastroModal')">×</button>
+    </div>
+    <div class="modal-corpo">
+      <form id="formCadastro">
+        <div class="modal-secao">Dados obrigatórios <span class="obrigatorio">*</span></div>
+        <p class="nota-obrigatorio">Preencha estes campos para continuar.</p>
+
+        <label for="cadNome">Nome completo <span class="obrigatorio">*</span></label>
+        <input id="cadNome" name="nome" type="text" autocomplete="name" placeholder="Seu nome completo" pattern="[A-Za-zÀ-ÿ ]+" title="Digite seu nome" required>
+
+        <label for="cadEmail">E-mail para login <span class="obrigatorio">*</span></label>
+        <input id="cadEmail" name="email" type="email" autocomplete="email" title="Formato: seuemail@email.com" placeholder="seu@email.com" pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" required>
+
+        <label for="cadSenha">Criar senha <span class="obrigatorio">*</span></label>
+        <input id="cadSenha" name="senha" type="password" autocomplete="new-password" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[@#$%&*!]).{8,}" placeholder="Mínimo de 8 caracteres" title="Precisa conter Letras maisculas e minuscula, números e caracteres especiais" required>
+
+        <div class="modal-secao opcionais">Dados opcionais <span class="campo-opcional">(não obrigatórios)</span></div>
+
+        <label for="cadCpf">CPF <span class="campo-opcional">— opcional</span></label>
+        <input id="cpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" title="Digite somente os 11 números.">
+
+        <label for="cadEndereco">Endereço <span class="campo-opcional">— opcional</span></label>
+        <input id="cadEndereco" name="endereco" type="text" autocomplete="street-address" placeholder="Rua, número, bairro e cidade" title="Digite seu endereço">
+
+        <label for="cadSexo">Sexo <span class="campo-opcional">— opcional</span></label>
+        <select id="cadSexo" name="sexo">
+          <option value="">Prefiro não informar</option>
+          <option value="masculino">Masculino</option>
+          <option value="feminino">Feminino</option>
+        </select>
+
+        <label for="cadNascimento">Data de nascimento <span class="campo-opcional">— opcional</span></label>
+        <input id="cadNascimento" name="nascimento" type="date" autocomplete="bday">
+
+        <div class="modal-info">
+          <strong>Por que preencher os dados opcionais?</strong><br>
+          Essas informações poderão ajudar a personalizar seu perfil e melhorar a filtragem de ofertas. O endereço poderá ajudar a localizar ofertas e lojas próximas. A segurança da conta depende também de mecanismos próprios de autenticação e proteção de dados. Nenhum desses campos é necessário para criar sua conta.
+        </div>
+
+        <button class="modal-enviar" type="submit">Criar minha conta</button>
+        <div class="modal-alternar">
+          Já tem uma conta?
+          <button type="button" onclick="trocarModal('cadastroModal','loginModal')">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MASCOTE + CHAT -->
+<div id="mascoteWrap">
+  <div id="chatBox">
+    <div class="chat-top">
+      <b>Precisa de ajuda?</b>
+      <span onclick="toggleChat()" role="button" aria-label="Fechar suporte">×</span>
+    </div>
+    <div class="chat-body">
+      <label for="msg">Sua mensagem</label>
+      <textarea id="msg" placeholder="Escreva aqui sua dúvida..."></textarea>
+      <label for="email">Seu e-mail</label>
+      <input id="email" type="email" placeholder="seu@email.com">
+      <button class="btn-enviar" onclick="enviarChat()">Enviar mensagem</button>
+      <div class="sub-cadastro">
+        Não é cadastrado? <a href="cadastro.html">Cadastre aqui</a>
+      </div>
+    </div>
+  </div>
+  <div id="mascoteBubble">Em que posso ajudar?<br>Clicar aqui!</div>
+  <div id="mascoteBtn" onclick="toggleChat()">
+    <img src="imagens/mascote.png" alt="Suporte BuscaMix">
+  </div>
+</div>
+
+<script>
+// PLATAFORMAS DE PESQUISA
+let plataformasSelecionadas = [];
+
+function togglePlat(btn){
+  btn.classList.toggle('ativa');
+  const p = btn.dataset.plat;
+
+  if(plataformasSelecionadas.includes(p)){
+    plataformasSelecionadas = plataformasSelecionadas.filter(x => x !== p);
+  }else{
+    plataformasSelecionadas.push(p);
+  }
+
+  if(document.getElementById('inputBusca').value.trim() !== ""){
+    buscar();
+  }
+}
+
+// ABRIR E FECHAR O PAINEL DE FILTROS
+function toggleFiltros(){
+  const painel = document.getElementById('painelFiltros');
+  const aberto = painel.classList.toggle('aberto');
+
+  document.querySelectorAll('[aria-controls="painelFiltros"]').forEach(botao => {
+    botao.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+  });
+}
+
+// APLICAÇÃO DEMONSTRATIVA DOS FILTROS
+function aplicarFiltros(){
+  const minimo = document.getElementById('pMin').value;
+  const maximo = document.getElementById('pMax').value;
+  alert('Filtros preenchidos: R$ ' + (minimo || '0') + ' até R$ ' + (maximo || 'sem limite') + '. A filtragem real será conectada quando houver dados de produtos.');
+  toggleFiltros();
+}
+
+// BUSCA DEMONSTRATIVA
+function buscar(){
+  const termo = document.getElementById('inputBusca').value.trim();
+  const plats = plataformasSelecionadas.length
+    ? plataformasSelecionadas.join(', ')
+    : 'todas as plataformas';
+
+  if(!termo){
+    alert('Digite o nome de um produto para pesquisar.');
+    document.getElementById('inputBusca').focus();
+    return;
+  }
+
+  const selecionadas = plataformasSelecionadas.join(',');
+  window.location.href = 'resultados.html?q=' + encodeURIComponent(termo) + (selecionadas ? '&plataformas=' + encodeURIComponent(selecionadas) : '');
+}
+
+function filtrarOfertasCategoria(){
+  const categoria = (document.getElementById('categoriaOferta')?.value || '').toLowerCase();
+  document.querySelectorAll('.ofertas-reais .oferta-card').forEach(card => {
+    card.style.display = (!categoria || (card.dataset.category || '').toLowerCase() === categoria) ? '' : 'none';
+  });
+}
+
+// JANELAS DE LOGIN E CADASTRO
+function abrirModal(id){
+  document.querySelectorAll('.modal-conta').forEach(modal => modal.classList.remove('aberto'));
+  const modal = document.getElementById(id);
+  modal.classList.add('aberto');
+  document.body.style.overflow = 'hidden';
+
+  const primeiroCampo = modal.querySelector('input');
+  if(primeiroCampo) primeiroCampo.focus();
+}
+
+function fecharModal(id){
+  document.getElementById(id).classList.remove('aberto');
+
+  if(!document.querySelector('.modal-conta.aberto')){
+    document.body.style.overflow = '';
+  }
+}
+
+function trocarModal(atual, proximo){
+  fecharModal(atual);
+  abrirModal(proximo);
+}
+
+function fecharAoClicarFora(event, id){
+  if(event.target.id === id){
+    fecharModal(id);
+  }
+}
+
+document.addEventListener('keydown', function(event){
+  if(event.key === 'Escape'){
+    document.querySelectorAll('.modal-conta.aberto').forEach(modal => modal.classList.remove('aberto'));
+    document.body.style.overflow = '';
+  }
+});
+
+// LOGIN: INTERFACE DEMONSTRATIVA, SEM AUTENTICACAO REAL
+document.getElementById('formLogin').addEventListener('submit', function(event){
+  event.preventDefault();
+  alert('A janela de login está funcionando, mas a autenticação real ainda precisa ser conectada a um sistema seguro. Nenhum login foi realizado.');
+});
+
+// CADASTRO: VALIDACAO DO FORMULARIO, SEM SALVAR DADOS
+document.getElementById('formCadastro').addEventListener('submit', function(event){
+  event.preventDefault();
+  alert('O formulário foi validado no navegador, mas o cadastro real ainda não está conectado. Nenhum dado foi salvo.');
+});
+
+// CHAT DE SUPORTE — MANTIDO COMO NA VERSAO ORIGINAL
+function toggleChat(){
+  document.getElementById('chatBox').classList.toggle('aberto');
+}
+
+function enviarChat(){
+  const e = document.getElementById('email').value;
+  const m = document.getElementById('msg').value;
+
+  if(!e || !m){
+    alert('Preencha mensagem e e-mail');
+    return;
+  }
+
+  alert('Mensagem enviada! Em breve responderemos em: ' + e);
+  document.getElementById('msg').value = '';
+  toggleChat();
+}
+
+let cpf = document.getElementById("cpf");
+
+cpf.addEventListener("input", function() {
+
+    let valor = cpf.value;
+
+    // Remove tudo que não for número
+    valor = valor.replace(/\D/g, "");
+
+    // Limita a 11 números
+    valor = valor.substring(0, 11);
+
+    // Insere os pontos e o hífen
+    valor = valor.replace(/(\d{3})(\d)/, "$1.$2");
+    valor = valor.replace(/(\d{3})(\d)/, "$1.$2");
+    valor = valor.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+
+    cpf.value = valor;
+
+});
+
+</script>
+
+</body>
+</html>

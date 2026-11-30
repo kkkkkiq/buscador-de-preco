@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-br"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>BuscaMix - Resultados da pesquisa</title><style>
+:root{--azul:#1B2F4F;--dourado:#C8A453;--dourado2:#B8933F}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Inter,Arial,sans-serif}
+body{background:#F1F5F9;color:#1a2a4a}
+.topo{background:var(--azul);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:18px 3%;position:sticky;top:0;z-index:10}
+.logo{font-size:40px;font-weight:900;letter-spacing:-1.5px}
+.logo span{color:var(--dourado)}
+.menu{display:flex;gap:22px;font-size:15px;font-weight:600;opacity:.9}
+.menu a{color:#fff;text-decoration:none}
+.topo-direita{display:flex;align-items:center;gap:10px}
+.btn-conta{background:var(--dourado);color:var(--azul);border:1px solid var(--dourado);padding:10px 17px;border-radius:8px;font-size:14px;font-weight:800;cursor:pointer;transition:.2s}
+.btn-conta:hover{background:var(--dourado2);transform:translateY(-1px)}
+.btn-cadastro{background:transparent;color:#fff;border-color:var(--dourado)}
+.btn-cadastro:hover{background:var(--dourado);color:var(--azul)}
+.hero{background:linear-gradient(90deg,#1B2F4F 0%,#2E5A8A 100%);text-align:center;padding:44px 3% 70px}
+.hero h1{color:#fff;font-size:38px;line-height:1.15;max-width:900px;margin:0 auto 12px;font-weight:800}
+.hero p{color:#CBD5E1;font-size:17px;margin-bottom:26px}
+.busca-wrap{max-width:780px;margin:0 auto;position:relative}
+.busca{background:#fff;border-radius:10px;display:flex;align-items:center;padding:6px 6px 6px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.busca input{flex:1;min-width:0;border:0;outline:0;font-size:16px;color:#334155}
+.busca input::placeholder{color:#94A3B8}
+.btn-buscar{background:var(--dourado);color:var(--azul);border:0;padding:14px 32px;border-radius:8px;font-weight:800;font-size:16px;cursor:pointer;margin-left:8px;transition:.2s}
+.btn-buscar:hover{background:var(--dourado2)}
+.btn-filtros{background:#fff;border:1.8px solid #CBD5E1;color:var(--azul);padding:11px 18px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;margin-left:8px;transition:.2s}
+.btn-filtros:hover{border-color:var(--azul)}
+.btn-filtros svg{width:20px;height:20px}
+
+/* PAINEL DE FILTROS */
+#painelFiltros{display:none;background:#fff;border-radius:0 0 12px 12px;margin-top:10px;padding:20px 24px;box-shadow:0 20px 40px rgba(0,0,0,.15);text-align:left;animation:fade .25s}
+#painelFiltros.aberto{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.filtros-grid{display:grid;grid-template-columns:1fr 1fr 1.2fr 0.8fr;gap:16px 18px}
+.filtros-grid label{font-size:13px;font-weight:700;color:#475569;margin-bottom:6px;display:block}
+.filtros-grid input,.filtros-grid select{width:100%;padding:10px 12px;border:1.5px solid #CBD5E1;border-radius:8px;font-size:14px;outline:0}
+.check{display:flex;align-items:center;gap:8px;margin-top:26px;font-weight:600;font-size:14px}
+.estrelas{display:flex;align-items:center;gap:6px;color:var(--dourado);font-size:22px;margin-top:4px;cursor:pointer}
+.acoes-filtro{display:flex;gap:10px;margin-top:18px;justify-content:flex-end}
+.btn-aplicar{background:var(--azul);color:#fff;border:0;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer}
+.btn-limpar{background:#F1F5F9;border:0;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer}
+
+.resultado{padding:22px 3% 40px;max-width:1280px;margin:0 auto}
+.resultado-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.resultado-top h2{font-size:32px;font-weight:900;letter-spacing:-1px}
+.resultado-top small{color:var(--dourado);font-weight:800;letter-spacing:.5px;font-size:13px;display:block;margin-bottom:4px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 4px 18px rgba(0,0,0,.06);text-align:center}
+.card-img{background:#E2E8F0;border-radius:10px;height:126px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;color:#94A3B8}
+.card h3{font-size:17px;margin-bottom:6px}
+.card .preco{font-size:22px;font-weight:900;margin-bottom:14px}
+.card button{background:var(--azul);color:#fff;border:0;width:100%;padding:13px;border-radius:10px;font-weight:700;cursor:pointer}
+
+/* MASCOTE LATERAL */
+#mascoteWrap{position:fixed;right:22px;bottom:22px;z-index:999;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#mascoteBubble{background:#fff;color:#1B2F4F;padding:12px 16px;border-radius:14px 14px 4px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:14px;font-weight:700;line-height:1.25;opacity:0;transform:translateY(10px) scale(.95);pointer-events:none;transition:.25s;max-width:190px;text-align:center;border:1px solid #E2E8F0}
+#mascoteWrap:hover #mascoteBubble{opacity:1;transform:translateY(0) scale(1)}
+#mascoteBtn{width:135px;height:185px;cursor:pointer;filter:drop-shadow(0 12px 24px rgba(0,0,0,.25));transition:transform .2s}#mascoteBtn:hover{transform:scale(1.05) translateY(-2px)}
+#mascoteBtn img{width:100%;height:100%;object-fit:contain}
+
+/* ABA CHAT */
+#chatBox{display:none;width:340px;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.28);overflow:hidden;animation:fade .25s;border:1px solid #E2E8F0}
+#chatBox.aberto{display:block}
+.chat-top{background:var(--azul);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.chat-top b{font-size:15px}
+.chat-top span{cursor:pointer;font-size:20px;opacity:.7}
+.chat-body{padding:16px}
+.chat-body label{font-size:12px;font-weight:700;color:#475569;margin:10px 0 6px;display:block}
+.chat-body input,.chat-body textarea{width:100%;padding:11px 12px;border:1.5px solid #CBD5E1;border-radius:10px;outline:0;font-size:14px}
+.chat-body textarea{height:90px;resize:none}
+.btn-enviar{width:100%;margin-top:14px;background:var(--dourado);color:var(--azul);border:0;padding:12px;border-radius:10px;font-weight:800;cursor:pointer}
+.sub-cadastro{margin-top:12px;text-align:center;font-size:12.5px;color:#64748B}
+.sub-cadastro a{color:var(--azul);font-weight:800;text-decoration:none}
+.sub-cadastro a:hover{text-decoration:underline}
+
+/* PLATAFORMAS */
+.pesquise-em-wrap{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0 4px 0}
+.pesquise-label{font-size:15px;color:#2c3e50;font-weight:500}
+.plataformas-lista{display:flex;gap:8px;flex-wrap:wrap}
+.plat-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.plat-btn:hover{border-color:#0a2a5e;transform:translateY(-1px)}
+.plat-btn.ativa{background:#0a2a5e;color:#fff;border-color:#0a2a5e}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.d-mercado{background:#ffe600;border:1px solid #ccc}
+.d-shopee{background:#ee4d2d}
+.d-amazon{background:#ff9900}
+.d-magalu{background:#0086ff}
+.d-temu{background:#1a1a6c}
+.d-ali{background:#ff4747}
+
+/* JANELAS DE LOGIN E CADASTRO */
+.modal-conta{display:none;position:fixed;inset:0;z-index:2000;background:rgba(10,22,42,.72);padding:20px;align-items:center;justify-content:center;overflow-y:auto}
+.modal-conta.aberto{display:flex}
+.modal-conteudo{background:#fff;width:100%;max-width:470px;max-height:90vh;overflow-y:auto;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:fade .2s}
+.modal-cabecalho{background:var(--azul);color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.modal-cabecalho h2{font-size:21px}
+.modal-fechar{border:0;background:transparent;color:#fff;font-size:28px;line-height:1;cursor:pointer;padding:0 4px}
+.modal-corpo{padding:22px}
+.modal-corpo label{display:block;margin:13px 0 6px;color:#334155;font-size:13px;font-weight:700}
+.modal-corpo input,.modal-corpo select{width:100%;padding:12px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;background:#fff;color:#1a2a4a}
+.modal-corpo input:focus,.modal-corpo select:focus{outline:2px solid var(--dourado);border-color:var(--dourado)}
+.campo-opcional{color:#64748B;font-size:11px;font-weight:400}
+.modal-info{background:#F1F5F9;padding:12px;margin-top:16px;border-radius:8px;font-size:12px;line-height:1.6;color:#475569}
+.modal-secao{margin-top:8px;padding:0 0 10px;border-bottom:1px solid #E2E8F0;color:var(--azul);font-size:14px;font-weight:800}
+.modal-secao.opcionais{margin-top:22px}
+.modal-enviar{width:100%;background:var(--dourado);color:var(--azul);border:0;padding:13px;margin-top:20px;border-radius:8px;font-size:15px;font-weight:900;cursor:pointer}
+.modal-enviar:hover{background:var(--dourado2)}
+.modal-alternar{text-align:center;margin-top:16px;font-size:13px;color:#64748B}
+.modal-alternar button{border:0;background:none;color:var(--azul);font-weight:800;cursor:pointer;text-decoration:underline}
+.modal-corpo .nota-obrigatorio{font-size:12px;color:#64748B;margin:0 0 12px}
+.modal-corpo .obrigatorio{color:#B91C1C}
+
+/* AJUSTES PARA TELAS MENORES */
+@media(max-width:800px){
+  .topo{flex-wrap:wrap;gap:12px}
+  .logo{font-size:32px}
+  .menu{gap:10px;font-size:12px;flex-wrap:wrap}
+  .hero h1{font-size:30px}
+  .filtros-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  .topo{padding:14px 4%}
+  .menu{order:3;width:100%;justify-content:center}
+  .topo-direita{gap:7px;margin-left:auto}
+  .btn-conta{padding:9px 10px;font-size:12px}
+  .hero{padding:32px 4% 48px}
+  .hero h1{font-size:25px}
+  .hero p{font-size:15px}
+  .busca{flex-wrap:wrap;padding:10px;gap:8px}
+  .busca input{min-width:0;flex:1}
+  .btn-buscar{margin-left:auto;padding:12px 16px}
+  .btn-filtros{margin-left:0;padding:10px 12px}
+  .filtros-grid{grid-template-columns:1fr}
+  .check{margin-top:8px}
+  .resultado-top h2{font-size:24px}
+  .cards{grid-template-columns:1fr}
+  #painelFiltros{padding:16px}
+  #chatBox{width:min(340px,calc(100vw - 28px))}
+  #mascoteBtn{width:82px;height:112px}
+  .modal-conta{padding:12px}
+  .modal-corpo{padding:17px}
+  .modal-cabecalho{padding:15px 17px}
+  .modal-cabecalho h2{font-size:19px}
+}
+
+
+/* CARDS DE OFERTAS EM DESTAQUE — acrescentado sem alterar o restante do layout */
+.ofertas-reais{align-items:stretch;gap:18px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.oferta-card{padding:0;overflow:hidden;display:flex;flex-direction:column;text-align:left;border:1px solid #e5eaf2;transition:transform .22s ease,box-shadow .22s ease}
+.oferta-card:hover{transform:translateY(-5px);box-shadow:0 16px 34px rgba(15,35,70,.14)}
+.oferta-plataforma{display:flex;align-items:center;gap:9px;padding:12px 16px;font-size:13px;font-weight:800;border-bottom:1px solid #edf0f5}
+.oferta-plataforma .plataforma-simbolo{width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;background:#fff;box-shadow:0 1px 5px #00000012}
+.oferta-plataforma.mercado-livre{color:#26364b;background:#fff8df}
+.oferta-plataforma.shopee{color:#ee4d2d;background:#fff1ed}
+.oferta-plataforma.amazon{color:#202b3b;background:#f3f6fa}
+.oferta-plataforma.amazon .plataforma-simbolo{font-family:Arial,sans-serif;font-size:22px;font-weight:900;color:#f49b19}
+.oferta-imagem{height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-decoration:none;position:relative;overflow:hidden;padding:12px}
+.oferta-imagem img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .25s ease}
+.oferta-imagem:hover img{transform:scale(1.04)}
+.oferta-imagem .foto-fallback{display:none;font-size:52px}
+.oferta-imagem:has(.foto-fallback[style*="display:block"]){background:linear-gradient(135deg,#edf3fb,#e3ebf6)}
+.oferta-card .oferta-descricao{min-height:55px}
+.oferta-card .preco-nota{min-height:42px}
+.oferta-imagem small{position:absolute;bottom:8px;left:10px;background:#ffffffd9;padding:4px 7px;border-radius:5px}
+.oferta-imagem span{font-size:67px;filter:drop-shadow(0 7px 5px #00000012);transition:transform .2s ease}
+.oferta-imagem:hover span{transform:scale(1.08)}
+.oferta-imagem small{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#475569}
+.oferta-imagem.roupa{background:linear-gradient(135deg,#edf4ff,#dce8fa)}
+.oferta-imagem.eletronico{background:linear-gradient(135deg,#fff0e8,#ffe0d1)}
+.oferta-imagem.acessorio{background:linear-gradient(135deg,#eef7f0,#dcefe3)}
+.oferta-conteudo{padding:16px;display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.oferta-tag{font-size:10px;font-weight:900;letter-spacing:.6px;color:#86621b;background:#fff3ce;border-radius:20px;padding:5px 8px;margin-bottom:9px}
+.oferta-card h3{font-size:16px;line-height:1.35;margin:0 0 8px;color:#17243b}
+.oferta-descricao{font-size:12px;line-height:1.55;color:#657187;margin:0 0 12px;min-height:55px}
+.oferta-card .preco{font-size:25px;font-weight:900;color:#0c7a45;margin-top:auto}
+.preco-nota{display:block;font-size:10px;line-height:1.4;color:#7b8494;margin:4px 0 14px}
+.oferta-botao{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;background:linear-gradient(135deg,#102a56,#17427c);color:#fff;text-decoration:none;font-size:13px;font-weight:800;padding:12px 14px;border-radius:9px;transition:filter .2s ease}
+.oferta-botao:hover{filter:brightness(1.15)}
+.oferta-botao span{font-size:16px;color:#f4c95d}
+@media(max-width:1000px){.ofertas-reais{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.ofertas-reais{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.oferta-imagem{height:140px}.oferta-conteudo{padding:13px}.oferta-card h3{font-size:15px}}
+@media(max-width:520px){.ofertas-reais{grid-template-columns:repeat(2,minmax(0,1fr))}.oferta-imagem{height:165px}.oferta-descricao{min-height:0}}
+
+
+/* RESULTADOS DE PESQUISA */
+.result-hero{background:linear-gradient(100deg,#1B2F4F,#2E5A8A);padding:22px 3% 28px;color:#fff}
+.result-hero-inner{max-width:1280px;margin:0 auto}
+.result-hero h1{font-size:26px;margin:0 0 8px}
+.result-hero p{color:#d9e3f0;font-size:13px;margin-bottom:18px}
+.result-search .busca{max-width:100%;margin:0 auto}
+.result-search{max-width:1000px}
+.results-layout{max-width:1280px;margin:0 auto;padding:26px 3% 60px}
+.results-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.results-toolbar h2{font-size:24px;color:#1B2F4F}
+.results-toolbar p{font-size:13px;color:#64748b;margin-top:4px}
+.results-toolbar select{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;background:#fff;color:#1B2F4F;font-weight:700}
+.results-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.result-card{background:#fff;border:1px solid #e5eaf2;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 18px #00000009;transition:.2s}
+.result-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px #0f23461c}
+.result-photo{height:150px;display:flex;align-items:center;justify-content:center;position:relative;text-decoration:none;background:linear-gradient(135deg,#edf4ff,#dce8fa)}
+.result-photo span{font-size:62px;filter:drop-shadow(0 6px 5px #00000015)}
+.result-photo small{position:absolute;bottom:8px;left:8px;background:#ffffffdd;color:#475569;padding:4px 6px;border-radius:4px;font-size:9px;font-weight:900;letter-spacing:.5px}
+.result-info{padding:14px;display:flex;flex-direction:column;flex:1}
+.result-store{font-size:11px;font-weight:900;display:flex;align-items:center;gap:6px;margin-bottom:9px;color:#475569}
+.store-dot{width:9px;height:9px;border-radius:50%;background:#c8a453;display:inline-block}
+.store-amazon .store-dot{background:#ff9900}.store-shopee .store-dot{background:#ee4d2d}.store-mercado-livre .store-dot{background:#ffe600;border:1px solid #c7b800}.store-magalu .store-dot{background:#0086ff}.store-dell .store-dot{background:#0086c9}
+.result-card h3{font-size:14px;line-height:1.4;min-height:58px;color:#1a2a4a;margin-bottom:8px}
+.result-price{font-size:22px;font-weight:900;color:#0c7a45;margin-top:auto}
+.result-note{font-size:10px;line-height:1.45;color:#7b8494;min-height:30px;margin:5px 0 12px}
+.result-button{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#102a56,#17427c);color:#fff;text-decoration:none;padding:11px;border-radius:8px;font-size:12px;font-weight:800}
+.result-button span{color:#f4c95d}
+.no-results{display:none;background:#fff;border-radius:12px;padding:26px;color:#64748b;text-align:center}
+.results-filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.results-filter input{width:112px;padding:9px;border:1px solid #cbd5e1;border-radius:8px}
+.results-filter button{padding:9px 12px;border:0;border-radius:8px;background:#c8a453;color:#1B2F4F;font-weight:800;cursor:pointer}
+@media(max-width:1000px){.results-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.results-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.result-hero h1{font-size:22px}.result-photo{height:130px}}
+@media(max-width:480px){.results-grid{grid-template-columns:1fr}.results-toolbar h2{font-size:21px}.result-photo{height:165px}.results-filter{width:100%}}
+
+/* Fotos reais representativas na página de resultados */
+.result-photo{position:relative;overflow:hidden;background:#fff}
+.result-photo img{display:block;width:100%;height:100%;min-height:170px;object-fit:contain;padding:10px;box-sizing:border-box}
+.result-photo span{font-size:42px}
+.result-photo small{z-index:2}
+
+</style></head><body>
+<div class="topo">
+  <div class="logo">Busca<span>Mix</span></div>
+  <div class="menu">
+    <a href="#">Comparar</a> |
+    <a href="#">Categorias</a> |
+    <a href="#">Favoritos</a> |
+    <a href="#">Histórico</a>
+  </div>
+  <div class="topo-direita">
+    <button class="btn-conta" type="button" onclick="abrirModal('loginModal')">Entrar</button>
+    <button class="btn-conta btn-cadastro" type="button" onclick="abrirModal('cadastroModal')">Cadastro</button>
+    <span style="color:var(--dourado);font-size:22px" aria-label="Favoritos">♡</span>
+  </div>
+</div>
+
+
+<section class="result-hero"><div class="result-hero-inner"><h1>Encontre a melhor oferta para você</h1><p>Compare opções em diferentes lojas. Os valores desta demonstração não são atualizados automaticamente.</p><div class="busca-wrap result-search"><div class="busca"><span style="opacity:.5">🔍</span><input id="inputBusca" placeholder="Pesquise notebook i5, iPhone 16 ou fone de ouvido..." aria-label="Pesquisar produto" onkeydown="if(event.key==='Enter')buscar()"><button class="btn-buscar" onclick="buscar()">Buscar</button><button class="btn-filtros" onclick="toggleFiltros()" aria-controls="painelFiltros" aria-expanded="false">☷ Filtros</button></div><div id="painelFiltros"><div class="filtros-grid"><div><label for="pMin">Preço mínimo:</label><input id="pMin" type="number" min="0" placeholder="R$ 0,00"></div><div><label for="pMax">Preço máximo:</label><input id="pMax" type="number" min="0" placeholder="Sem limite"></div><div><label for="filtroLoja">Plataforma:</label><select id="filtroLoja"><option value="">Todas as lojas</option><option value="amazon">Amazon</option><option value="mercado livre">Mercado Livre</option><option value="shopee">Shopee</option><option value="magalu">Magalu</option><option value="dell">Dell</option></select></div><div><label for="ordenar">Ordenar por:</label><select id="ordenar"><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select></div></div><div class="acoes-filtro"><button class="btn-limpar" onclick="limparFiltros()">Limpar</button><button class="btn-aplicar" onclick="aplicarFiltros()">Aplicar filtros</button></div></div></div></div></section>
+<main class="results-layout"><div class="results-toolbar"><div><h2 id="tituloResultados">Resultados da pesquisa</h2><p id="subtituloResultados">10 opções de demonstração, ordenadas do menor para o maior preço.</p></div><div class="results-filter"><label for="ordenarRapido">Ordenar:</label><select id="ordenarRapido" onchange="ordenarResultados()"><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select></div></div><div id="resultsGrid" class="results-grid"></div><div id="noResults" class="no-results">Nenhum resultado corresponde aos filtros. Tente ampliar a faixa de preço ou trocar a plataforma.</div><p style="font-size:11px;color:#7b8494;margin-top:18px;line-height:1.5">Protótipo acadêmico: os links levam a anúncios ou pesquisas reais das lojas, mas alguns valores exibidos são ilustrativos. Confirme preço, versão, condição, frete e disponibilidade na página da loja. A integração automática ainda não está ativa.</p></main>
+<!-- JANELA DE LOGIN -->
+<div class="modal-conta" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="tituloLogin" onclick="fecharAoClicarFora(event,'loginModal')">
+  <div class="modal-conteudo">
+    <div class="modal-cabecalho">
+      <h2 id="tituloLogin">Entrar no BuscaMix</h2>
+      <button class="modal-fechar" type="button" aria-label="Fechar janela de login" onclick="fecharModal('loginModal')">×</button>
+    </div>
+    <div class="modal-corpo">
+      <form id="formLogin">
+        <label for="loginEmail">E-mail</label>
+        <input id="loginEmail" name="email" type="email" autocomplete="email" placeholder="seu@email.com" required>
+        <label for="loginSenha">Senha</label>
+        <input id="loginSenha" name="senha" type="password" autocomplete="current-password" placeholder="Digite sua senha" required>
+        <button class="modal-enviar" type="submit">Entrar na minha conta</button>
+      </form>
+      <div class="modal-alternar">
+        Ainda não tem conta?
+        <button type="button" onclick="trocarModal('loginModal','cadastroModal')">Fazer cadastro</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JANELA DE CADASTRO -->
+<div class="modal-conta" id="cadastroModal" role="dialog" aria-modal="true" aria-labelledby="tituloCadastro" onclick="fecharAoClicarFora(event,'cadastroModal')">
+  <div class="modal-conteudo">
+    <div class="modal-cabecalho">
+      <h2 id="tituloCadastro">Criar sua conta</h2>
+      <button class="modal-fechar" type="button" aria-label="Fechar janela de cadastro" onclick="fecharModal('cadastroModal')">×</button>
+    </div>
+    <div class="modal-corpo">
+      <form id="formCadastro">
+        <div class="modal-secao">Dados obrigatórios <span class="obrigatorio">*</span></div>
+        <p class="nota-obrigatorio">Preencha estes campos para continuar.</p>
+
+        <label for="cadNome">Nome completo <span class="obrigatorio">*</span></label>
+        <input id="cadNome" name="nome" type="text" autocomplete="name" placeholder="Seu nome completo" required>
+
+        <label for="cadEmail">E-mail para login <span class="obrigatorio">*</span></label>
+        <input id="cadEmail" name="email" type="email" autocomplete="email" placeholder="seu@email.com" required>
+
+        <label for="cadSenha">Criar senha <span class="obrigatorio">*</span></label>
+        <input id="cadSenha" name="senha" type="password" autocomplete="new-password" minlength="8" placeholder="Mínimo de 8 caracteres" required>
+
+        <div class="modal-secao opcionais">Dados opcionais <span class="campo-opcional">(não obrigatórios)</span></div>
+
+        <label for="cadCpf">CPF <span class="campo-opcional">— opcional</span></label>
+        <input id="cadCpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="Digite seu CPF">
+
+        <label for="cadEndereco">Endereço <span class="campo-opcional">— opcional</span></label>
+        <input id="cadEndereco" name="endereco" type="text" autocomplete="street-address" placeholder="Rua, número, bairro e cidade">
+
+        <label for="cadSexo">Sexo <span class="campo-opcional">— opcional</span></label>
+        <select id="cadSexo" name="sexo">
+          <option value="">Prefiro não informar</option>
+          <option value="masculino">Masculino</option>
+          <option value="feminino">Feminino</option>
+        </select>
+
+        <label for="cadNascimento">Data de nascimento <span class="campo-opcional">— opcional</span></label>
+        <input id="cadNascimento" name="nascimento" type="date" autocomplete="bday">
+
+        <div class="modal-info">
+          <strong>Por que preencher os dados opcionais?</strong><br>
+          Essas informações poderão ajudar a personalizar seu perfil e melhorar a filtragem de ofertas. O endereço poderá ajudar a localizar ofertas e lojas próximas. A segurança da conta depende também de mecanismos próprios de autenticação e proteção de dados. Nenhum desses campos é necessário para criar sua conta.
+        </div>
+
+        <button class="modal-enviar" type="submit">Criar minha conta</button>
+        <div class="modal-alternar">
+          Já tem uma conta?
+          <button type="button" onclick="trocarModal('cadastroModal','loginModal')">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- MASCOTE + CHAT -->
+<div id="mascoteWrap">
+  <div id="chatBox">
+    <div class="chat-top">
+      <b>Precisa de ajuda?</b>
+      <span onclick="toggleChat()" role="button" aria-label="Fechar suporte">×</span>
+    </div>
+    <div class="chat-body">
+      <label for="msg">Sua mensagem</label>
+      <textarea id="msg" placeholder="Escreva aqui sua dúvida..."></textarea>
+      <label for="email">Seu e-mail</label>
+      <input id="email" type="email" placeholder="seu@email.com">
+      <button class="btn-enviar" onclick="enviarChat()">Enviar mensagem</button>
+      <div class="sub-cadastro">
+        Não é cadastrado? <a href="cadastro.html">Cadastre aqui</a>
+      </div>
+    </div>
+  </div>
+  <div id="mascoteBubble">Em que posso ajudar?<br>Clicar aqui!</div>
+  <div id="mascoteBtn" onclick="toggleChat()">
+    <img src="imagens/mascote.png" alt="Suporte BuscaMix">
+  </div>
+</div>
+
+<script>
+
+const fotosProdutos={
+  celular:'https://resource.megaeletronicos.com/uploads/Product/new/1/6/5/3/6/1/165361/1788356324_1788356324.webp',
+  iphone:'https://www.costco.com.tw/medias/sys_master/images/h77/h1c/274498548203550.jpg',
+  fone:'https://i5.walmartimages.com/seo/HyperX-Cloud-II-Wired-Gaming-Headset-Gunmetal_445ad2df-a7d9-4e6e-be79-152795f0667b.fedee6f302db3026ee5d42c41a323a7a.jpeg',
+  notebook:'https://i5.walmartimages.com/seo/HP-15-6-inch-Windows-Laptop-Intel-Core-i5-1334U-8GB-RAM-512GB-SSD-Natural-Silver_36b0dded-7177-4c0f-a1ae-e74cf7fad9d9.b955e313ddbc9c16e8797ba555c6b4fd.jpeg?odnBg=FFFFFF&odnHeight=768&odnWidth=768'
+};
+
+const catalog={"notebook": [["Notebook Dell Latitude 5420 i5 16GB/512GB (recondicionado)", 2990, "💻", "Mercado Livre", "mercado-livre", "https://produto.mercadolivre.com.br/MLB-7531489720-notebook-dell-latitude-5420-14-i5-16gb-ssd-512gb-detalhe-cinza-_JM"], ["Notebook Intel Core i5 16GB/512GB", 3299.9, "💻", "Mercado Livre", "mercado-livre", "https://lista.mercadolivre.com.br/notebook-i5-16gb-512gb"], ["Notebook Dell Core i5", 3499.9, "💻", "Amazon", "amazon", "https://www.amazon.com.br/s?k=notebook+dell+i5"], ["Notebook Lenovo Core i5 16GB", 3699.9, "💻", "Amazon", "amazon", "https://www.amazon.com.br/s?k=notebook+lenovo+i5+16gb"], ["Notebook Acer Aspire 5 Core i5", 3799.9, "💻", "Magalu", "magalu", "https://www.magazineluiza.com.br/busca/notebook+acer+aspire+5+i5/"], ["Notebook Samsung Book Core i5", 3899.9, "💻", "Mercado Livre", "mercado-livre", "https://lista.mercadolivre.com.br/notebook-samsung-book-i5"], ["Notebook ASUS Core i5 512GB SSD", 4199.9, "💻", "Amazon", "amazon", "https://www.amazon.com.br/s?k=notebook+asus+i5+512gb"], ["Notebook HP Core i5 16GB", 4399.9, "💻", "Magalu", "magalu", "https://www.magazineluiza.com.br/busca/notebook+hp+i5/"], ["Notebook Dell Inspiron i5 16GB/512GB", 4959.63, "💻", "Mercado Livre", "mercado-livre", "https://produto.mercadolivre.com.br/MLB-7331126260-notebook-dell-inspiron-i5-16gb-512gb-ssd-com-tela-sensivel-_JM"], ["Notebook Dell 15 Intel Core i5", 5698.67, "💻", "Dell", "dell", "https://www.dell.com/pt-br/shop/deals/dc/notebook-deals"]], "iphone": [["Apple iPhone 16e 128GB", 3999, "📱", "Amazon", "amazon", "https://www.amazon.com.br/iphone-recondicionado/s?k=iphone+recondicionado"], ["Apple iPhone 16 128GB", 4949.1, "📱", "Amazon", "amazon", "https://www.amazon.com.br/s?k=iphone+16+128gb"], ["Apple iPhone 16 128GB Ultramarino", 5129.09, "📱", "Amazon", "amazon", "https://www.amazon.com.br/Apple-iPhone-16-128-Ultramarino/dp/B0DJFRYWK8"], ["Apple iPhone 16 128GB Rosa", 5199.0, "📱", "Amazon", "amazon", "https://www.amazon.com.br/Apple-iPhone-16-128-GB/dp/B0DGMCCGX5"], ["Apple iPhone 16 128GB Branco", 5249.0, "📱", "Amazon", "amazon", "https://www.amazon.com.br/s?k=iphone+16+128gb+branco"], ["Apple iPhone 16 128GB Preto", 5299.0, "📱", "Mercado Livre", "mercado-livre", "https://lista.mercadolivre.com.br/iphone-16-128gb"], ["Apple iPhone 16 256GB", 5799.0, "📱", "Amazon", "amazon", "https://www.amazon.com.br/s?k=iphone+16+256gb"], ["Apple iPhone 16 Plus 128GB", 6399.0, "📱", "Amazon", "amazon", "https://www.amazon.com.br/s?k=iphone+16+plus+128gb"], ["Apple iPhone 16 Pro 128GB", 7497.0, "📱", "Amazon", "amazon", "https://www.amazon.com.br/s?k=iphone+16+pro+128gb"], ["Apple iPhone 16 Pro Max 256GB", 8639.14, "📱", "Amazon", "amazon", "https://www.amazon.com.br/s?k=iphone+16+pro+max+256gb"]], "fone": [["Fone Apple EarPods USB-C", 219.9, "🎧", "Amazon", "amazon", "https://www.amazon.com.br/s?k=apple+earpods+usb-c"], ["Fone Bluetooth JBL Tune 520BT", 229.91, "🎧", "Mercado Livre", "mercado-livre", "https://produto.mercadolivre.com.br/MLB-3455569881-fone-de-ouvido-headphone-bluetooth-jbl-tune-520bt-original-_JM"], ["Fone JBL Tune 520BT (outra oferta)", 246.47, "🎧", "Mercado Livre", "mercado-livre", "https://produto.mercadolivre.com.br/MLB-4880296114-fone-de-ouvido-headphone-bluetooth-tune-520bt-jbl-original-_JM"], ["Headset gamer HyperX Cloud III", 249.9, "🎧", "Shopee", "shopee", "https://shopee.com.br/Fone-de-Ouvido-Headset-Gamer-HyperX-Cloud-III-DTS-53mm-PC-i.344390826.48560336939"], ["Fone de ouvido JBL Tune 520BT", 275.34, "🎧", "Mercado Livre", "mercado-livre", "https://lista.mercadolivre.com.br/tune520bt"], ["Headset gamer Redragon Zeus", 279.9, "🎧", "Amazon", "amazon", "https://www.amazon.com.br/s?k=headset+redragon+zeus"], ["Fone Bluetooth JBL Wave Buds", 299.9, "🎧", "Mercado Livre", "mercado-livre", "https://lista.mercadolivre.com.br/jbl-wave-buds"], ["Fone Bluetooth JBL Tune 520BT Branco", 319.9, "🎧", "Mercado Livre", "mercado-livre", "https://produto.mercadolivre.com.br/MLB-4387735978-fone-de-ouvido-headphone-bluetooth-jbl-tune-520bt-original-_JM"], ["Fone Samsung Galaxy Buds FE", 349.9, "🎧", "Magalu", "magalu", "https://www.magazineluiza.com.br/busca/galaxy+buds+fe/"], ["Headset gamer Logitech G435", 399.9, "🎧", "Amazon", "amazon", "https://www.amazon.com.br/s?k=headset+gamer+logitech+g435"]]};
+const params=new URLSearchParams(location.search);
+let termo=params.get('q')||'';
+let categoria='notebook';
+function escolherCategoria(q){const s=(q||'').toLowerCase();if(s.includes('iphone')||s.includes('ifone')||s.includes('apple'))return 'iphone';if(s.includes('fone')||s.includes('headset')||s.includes('earbud')||s.includes('ouvido'))return 'fone';return 'notebook';}
+function carregarResultados(){categoria=escolherCategoria(termo);document.getElementById('inputBusca').value=termo;document.getElementById('tituloResultados').textContent='Resultados para “'+(termo||'notebook i5')+'”';document.getElementById('subtituloResultados').textContent='10 opções de demonstração, ordenadas do menor para o maior preço.';renderResultados(catalog[categoria]);}
+
+function montarCard(item){const [nome,preco,icone,loja,classe,url]=item;const foto=(categoria==='iphone'?fotosProdutos.iphone:categoria==='fone'?fotosProdutos.fone:categoria==='notebook'?fotosProdutos.notebook:fotosProdutos.celular);return `<article class="result-card" data-price="${preco}" data-store="${loja.toLowerCase()}"><a class="result-photo" href="${url}" target="_blank" rel="noopener noreferrer"><img src="${foto}" alt="${nome}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none">${icone}</span><small>FOTO ILUSTRATIVA</small></a><div class="result-info"><div class="result-store store-${classe}"><span class="store-dot"></span>${loja}</div><h3>${nome}</h3><div class="result-price">${formatarPreco(preco)}</div><p class="result-note">Preço de demonstração/referência. Confirme no anúncio.</p><a class="result-button" href="${url}" target="_blank" rel="noopener noreferrer">Ver anúncio <span>↗</span></a></div></article>`;}
+function renderResultados(lista){const grid=document.getElementById('resultsGrid');grid.innerHTML=lista.map(montarCard).join('');aplicarFiltros(false);}
+function formatarPreco(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+function buscar(){termo=document.getElementById('inputBusca').value.trim();if(!termo){alert('Digite notebook i5, iPhone 16 ou fone de ouvido.');return;}categoria=escolherCategoria(termo);history.replaceState(null,'','resultados.html?q='+encodeURIComponent(termo));document.getElementById('tituloResultados').textContent='Resultados para “'+termo+'”';renderResultados(catalog[categoria]);}
+function toggleFiltros(){const p=document.getElementById('painelFiltros');const open=p.classList.toggle('aberto');document.querySelectorAll('[aria-controls="painelFiltros"]').forEach(b=>b.setAttribute('aria-expanded',open?'true':'false'));}
+function aplicarFiltros(close=true){const min=Number(document.getElementById('pMin').value)||0;const max=Number(document.getElementById('pMax').value)||Infinity;const loja=document.getElementById('filtroLoja').value;const ordem=document.getElementById('ordenar').value;document.querySelectorAll('.result-card').forEach(c=>{const p=Number(c.dataset.price);const s=c.dataset.store; c.style.display=(p>=min&&p<=max&&(!loja||s===loja))?'':'none';});if(close)toggleFiltros();ordenarResultados(ordem);}
+function ordenarResultados(ordem){const mode=ordem||document.getElementById('ordenarRapido').value;document.getElementById('ordenar').value=mode;document.getElementById('ordenarRapido').value=mode;const grid=document.getElementById('resultsGrid');[...grid.children].sort((a,b)=>mode==='maior'?Number(b.dataset.price)-Number(a.dataset.price):Number(a.dataset.price)-Number(b.dataset.price)).forEach(c=>grid.appendChild(c));const visible=[...grid.children].filter(c=>c.style.display!=='none').length;document.getElementById('noResults').style.display=visible?'none':'block';}
+function limparFiltros(){document.getElementById('pMin').value='';document.getElementById('pMax').value='';document.getElementById('filtroLoja').value='';document.getElementById('ordenar').value='menor';document.getElementById('ordenarRapido').value='menor';renderResultados(catalog[categoria]);}
+function abrirModal(id){document.querySelectorAll('.modal-conta').forEach(m=>m.classList.remove('aberto'));const m=document.getElementById(id);if(m){m.classList.add('aberto');document.body.style.overflow='hidden';}}
+function fecharModal(id){document.getElementById(id)?.classList.remove('aberto');if(!document.querySelector('.modal-conta.aberto'))document.body.style.overflow='';}
+function trocarModal(a,b){fecharModal(a);abrirModal(b);}
+function fecharAoClicarFora(e,id){if(e.target.id===id)fecharModal(id);}
+function toggleChat(){document.getElementById('chatBox').classList.toggle('aberto');}
+function enviarChat(){const e=document.getElementById('email').value;const m=document.getElementById('msg').value;if(!e||!m){alert('Preencha mensagem e e-mail');return;}alert('Chat demonstrativo: integração de envio será ativada futuramente.');document.getElementById('msg').value='';toggleChat();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.modal-conta.aberto').forEach(m=>m.classList.remove('aberto'));document.body.style.overflow='';}});
+const formLogin=document.getElementById('formLogin');if(formLogin)formLogin.addEventListener('submit',e=>{e.preventDefault();alert('Login demonstrativo: autenticação ainda não conectada.');});const formCadastro=document.getElementById('formCadastro');if(formCadastro)formCadastro.addEventListener('submit',e=>{e.preventDefault();alert('Cadastro demonstrativo: nenhum dado foi salvo.');});
+carregarResultados();
+</script></body></html>
