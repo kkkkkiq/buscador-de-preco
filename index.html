@@ -197,6 +197,50 @@ body{background:#F1F5F9;color:#1a2a4a}
   justify-content: center;
   font-size: 35px;
 }
+
+.campo-email {
+  display: flex;
+  align-items: center;
+  height: 65px;
+  border: 2px solid white;
+  border-radius: 40px;
+  overflow: hidden;
+}
+
+.campo-email > i {
+  color: white;
+  font-size: 22px;
+  margin-left: 25px;
+}
+
+.campo-email input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 15px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: white;
+  font-size: 18px;
+}
+
+.campo-email input::placeholder {
+    color: white;
+}
+
+.campo-email button {
+  height: 100%;
+  width: 110px;
+  border: none;
+  background: #ffbd00;
+  cursor: pointer;
+}
+
+.campo-email button i {
+  color: #001334;
+  font-size: 25px;
+}
 /* PAINEL DE FILTROS */
 #painelFiltros{display:none;background:#fff;border-radius:0 0 12px 12px;margin-top:10px;padding:20px 24px;box-shadow:0 20px 40px rgba(0,0,0,.15);text-align:left;animation:fade .25s}
 #painelFiltros.aberto{display:block}
@@ -772,16 +816,30 @@ body{background:#F1F5F9;color:#1a2a4a}
             </ul>
         </div>
 
-        <div class="footer-newsletter">
-            <h2>✉ Receba novidades</h2>
-            <p>Cadastre-se e fique por dentro<br>
-            das melhores ofertas</p>
+    <div class="footer-newsletter">
+      <h2>✉ Receba novidades</h2>
 
-            <form>
-                <input type="email" title="Formato: seuemail@email.com" placeholder="seu@email.com" pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}">
-                <button type="submit">❯</button>
-            </form>
-        </div>
+        <p>
+            Cadastre-se e fique por dentro<br>
+            das melhores ofertas
+        </p>
+
+        <form class="campo-email">
+            <i class="fa-regular fa-envelope"></i>
+
+            <input
+                type="email"
+                title="Formato: seuemail@email.com"
+                placeholder="seu@email.com"
+                pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
+                required
+            >
+
+            <button type="submit">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </form>
+    </div>
 
     </div>
 
